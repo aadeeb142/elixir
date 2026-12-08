@@ -91,3 +91,6 @@ textarea{min-height:70px;resize:vertical}
 .tile svg{width:100%;height:92px}.tile b{font-size:14px;letter-spacing:.1em;text-transform:uppercase}.tile small{font-size:10px;letter-spacing:.06em;color:var(--mut)}
 .tile.wide{width:100%;padding:16px}.tiles.one .tile{padding:22px}.tiles.one .tile b{font-size:20px}.tiles.one .tile small{font-size:12px}
 .tile.gold{border-color:var(--gold);color:var(--gold);background:linear-gradient(160deg,#1c1506,#0a1218)}.tile.cyan{border-color:var(--cy);color:var(--cy)}.tile.green{border-color:var(--grn);color:var(--grn)}
+.wk{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin-top:5px}.wk i{height:5px;background:var(--line)}.wk i.on{background:var(--gold)}.wk i.cur{background:var(--cy);box-shadow:0 0 8px var(--cy)}
+.tiles.three{grid-template-columns:repeat(3,1fr);gap:7px}.tiles.three .tile{padding:8px 4px}.tiles.three .tile svg{height:56px}.tiles.three .tile b{font-size:10px;letter-spacing:.04em;text-align:center}
+.days i.r{background:#ff5a4744;border-color:var(--red)}
