@@ -1,23 +1,52 @@
 'use strict';
 // Content only. No personal data lives in this file: everything about the user stays in the phone's local storage.
-const MN={glute:'Glutes',ham:'Hamstrings',quad:'Quads',abs:'Abdominal wall',es:'Spinal erectors',delt:'Shoulder'};
+// Built from tools/data_head.js + tools/data_tail.js by tools/build_app.py.
+const MN={glute:'Glutes',ham:'Hamstrings',quad:'Quads',calf:'Calves',abs:'Abdominal wall',es:'Spinal erectors',delt:'Shoulder'};
+const GRPS=['Glutes & hips','Core & trunk','Legs','Back & spine','Shoulders & arms','Breathing & recovery'],GOALS=['Mobility','Control','Strength','Endurance','Recovery'];
 
 // kind: 'reps' counts cycles of the figure, 'time' counts seconds. base/min/max/step define the personal level range.
+// grp = muscle group, goal = training goal. after:[track,count] keeps a harder move closed until that many missions are done.
+const X=(name,grp,goal,pose,cyc,kind,base,min,max,step,ph,cue,how,m,o)=>({name,grp,goal,pose,cyc,kind,base,min,max,step,ph,cue,how,m,...o});
 const EX={
- breath:{name:'Crook-lying breathing',pose:'breath',cyc:9000,kind:'time',base:120,min:60,max:240,step:30,track:'breath',ph:['Inhale','Soft pause','Exhale'],cue:'In through the nose · longer breath out',how:'On your back, knees bent, feet flat. Let the belly and lower ribs move. No forcing.',m:[{abs:'g'},{abs:'g'},{abs:'r'}]},
- rock:{name:'Quadruped rock-back',pose:'rock',cyc:4200,kind:'reps',base:8,min:5,max:12,step:1,track:'mob',ph:['Rock back','Ease','Return'],cue:'Hips to heels · easy range only',how:'Hands and knees. Sit the hips back toward the heels as far as is comfortable, then return.',m:[{glute:'g',es:'g'},{glute:'g',es:'g'},{abs:'r'}]},
- march:{name:'Standing march',pose:'march',cyc:1700,kind:'time',base:60,min:30,max:120,step:15,track:'mob',ph:['Lift','Top','Lower'],cue:'Tall posture · easy rhythm',how:'Stand near a wall or chair. March on the spot at a relaxed pace.',m:[{quad:'r',abs:'r'},{quad:'r',abs:'r'},{glute:'r'}]},
- bridge:{name:'Glute bridge',pose:'bridge',cyc:3400,kind:'reps',base:6,min:3,max:15,step:1,track:'glute',ph:['Lift','Hold','Lower'],cue:'Heels down · ribs down',how:'On your back, knees bent. Press through the heels and lift the hips, then lower slowly.',m:[{glute:'r',ham:'r',es:'r'},{glute:'r',ham:'r',es:'r'},{glute:'g',ham:'g',abs:'r'}]},
- birddog:{name:'Bird-dog',pose:'birddog',cyc:3800,kind:'reps',base:6,min:3,max:12,step:1,track:'trunk',ph:['Reach','Hold','Return'],cue:'Long spine · hips level · swap sides each rep',how:'Hands and knees. Reach one arm forward and the opposite leg back, then return.',m:[{glute:'r',ham:'r',delt:'r',es:'r',abs:'r'},{glute:'r',ham:'r',delt:'r',es:'r',abs:'r'},{glute:'g',ham:'g',abs:'r'}]},
- squat:{name:'Sit to stand',pose:'squat',cyc:3600,kind:'reps',base:5,min:3,max:12,step:1,track:'glute',ph:['Sit back','Touch','Stand'],cue:'Hips back · chest proud',how:'Stand in front of a chair. Sit back until you touch the seat, then stand up.',m:[{glute:'g',quad:'g',es:'r'},{glute:'g',quad:'g',es:'r'},{glute:'r',quad:'r',ham:'r',es:'r'}]},
- walk:{name:'Easy walk',pose:'march',cyc:1100,kind:'time',base:300,min:120,max:900,step:60,track:'walk',ph:['Step','Swing','Step'],cue:'Comfortable pace · you can still talk',how:'Walk indoors or outside at a pace that feels easy. Stopping early is fine.',m:[{quad:'r',glute:'r'},{ham:'r'},{glute:'r',quad:'r'}]},
- hug:{name:'Single knee hug',pose:'hug',cyc:9000,kind:'reps',base:4,min:2,max:6,step:1,track:'mob',ph:['Draw in','Hold','Release'],cue:'Gentle pull · swap sides each rep',how:'On your back. Draw one knee toward the chest until you feel a mild stretch, hold, release.',m:[{glute:'g',es:'g'},{glute:'g',es:'g'},{}]}};
+ // Glutes & hips
+ hug:X('Single knee hug','Glutes & hips','Mobility','hug',9000,'reps',4,2,6,1,['Draw in','Hold','Release'],'Gentle pull · swap sides each rep','On your back. Draw one knee toward the chest until you feel a mild stretch, hold, release.',[{glute:'g',es:'g'},{glute:'g',es:'g'},{}]),
+ legreach:X('Quadruped leg reach','Glutes & hips','Control','legreach',3800,'reps',6,3,12,1,['Reach back','Hold','Return'],'Hips level · no arching · swap sides each rep','Hands and knees. Slide one leg straight back to hip height, then return.',[{glute:'r',ham:'r',abs:'r'},{glute:'r',ham:'r',abs:'r'},{glute:'g'}]),
+ bridge:X('Glute bridge','Glutes & hips','Strength','bridge',3400,'reps',6,3,15,1,['Lift','Hold','Lower'],'Heels down · ribs down','On your back, knees bent. Press through the heels and lift the hips, then lower slowly.',[{glute:'r',ham:'r',es:'r'},{glute:'r',ham:'r',es:'r'},{glute:'g',ham:'g',abs:'r'}]),
+ hipext:X('Standing hip extension','Glutes & hips','Strength','hipext',3200,'reps',6,3,12,1,['Leg back','Squeeze','Return'],'Tall trunk · small range · swap sides each rep','Hold a chair or wall. Move one straight leg a little behind you, squeeze, return.',[{glute:'r',ham:'r',es:'r'},{glute:'r',ham:'r'},{glute:'g'}]),
+ slbridge:X('Single-leg bridge','Glutes & hips','Strength','slbridge',3600,'reps',4,2,10,1,['Lift','Hold','Lower'],'Hips level · swap sides each rep','Bridge position with one leg straight. Lift the hips on the bent leg, then lower.',[{glute:'r',ham:'r',es:'r',abs:'r'},{glute:'r',ham:'r',es:'r',abs:'r'},{glute:'g',ham:'g'}],{after:['glute',6]}),
+ // Core & trunk
+ tilt:X('Pelvic tilt','Core & trunk','Mobility','tilt',4200,'reps',8,5,12,1,['Flatten','Hold','Release'],'Small movement · keep breathing','On your back, knees bent. Gently flatten the low back to the floor, then let it go.',[{abs:'r'},{abs:'r'},{es:'g'}]),
+ heelslide:X('Heel slide','Core & trunk','Control','heelslide',4200,'reps',6,3,12,1,['Slide out','Reach','Slide in'],'Back stays still · swap sides each rep','On your back, knees bent. Slide one heel away until the leg is nearly straight, then back.',[{abs:'r',quad:'r'},{abs:'r'},{abs:'r',ham:'r'}]),
+ birddog:X('Bird-dog','Core & trunk','Control','birddog',3800,'reps',6,3,12,1,['Reach','Hold','Return'],'Long spine · hips level · swap sides each rep','Hands and knees. Reach one arm forward and the opposite leg back, then return.',[{glute:'r',ham:'r',delt:'r',es:'r',abs:'r'},{glute:'r',ham:'r',delt:'r',es:'r',abs:'r'},{glute:'g',ham:'g',abs:'r'}]),
+ deadbug:X('Dead bug reach','Core & trunk','Strength','deadbug',4400,'reps',4,2,10,1,['Reach','Hold','Return'],'Low back heavy on the floor · swap sides each rep','On your back. Reach one arm overhead while the opposite leg slides out long, then return.',[{abs:'r',quad:'r',delt:'r'},{abs:'r',quad:'r',delt:'r'},{abs:'r'}],{after:['trunk',4]}),
+ // Legs
+ hamstretch:X('Hamstring stretch','Legs','Mobility','hamstretch',10000,'reps',4,2,6,1,['Raise','Hold','Lower'],'Mild stretch only · swap sides each rep','On your back. Hold behind one thigh and straighten the knee until you feel a mild stretch.',[{ham:'g',calf:'g'},{ham:'g',calf:'g'},{}]),
+ squat:X('Sit to stand','Legs','Strength','squat',3600,'reps',5,3,12,1,['Sit back','Touch','Stand'],'Hips back · chest proud','Stand in front of a chair. Sit back until you touch the seat, then stand up.',[{glute:'g',quad:'g',es:'r'},{glute:'g',quad:'g',es:'r'},{glute:'r',quad:'r',ham:'r',es:'r'}]),
+ calf:X('Calf raise','Legs','Strength','calf',2800,'reps',8,5,15,1,['Rise','Hold','Lower'],'Straight up · slow down','Hold a chair or wall. Rise onto the balls of both feet, then lower slowly.',[{calf:'r'},{calf:'r'},{calf:'g'}]),
+ march:X('Standing march','Legs','Endurance','march',1700,'time',60,30,120,15,['Lift','Top','Lower'],'Tall posture · easy rhythm','Stand near a wall or chair. March on the spot at a relaxed pace.',[{quad:'r',abs:'r'},{quad:'r',abs:'r'},{glute:'r',calf:'r'}]),
+ walk:X('Easy walk','Legs','Endurance','march',1100,'time',300,120,900,60,['Step','Swing','Step'],'Comfortable pace · you can still talk','Walk indoors or outside at a pace that feels easy. Stopping early is fine.',[{quad:'r',glute:'r'},{ham:'r',calf:'r'},{glute:'r',quad:'r'}]),
+ // Back & spine
+ rock:X('Quadruped rock-back','Back & spine','Mobility','rock',4200,'reps',8,5,12,1,['Rock back','Ease','Return'],'Hips to heels · easy range only','Hands and knees. Sit the hips back toward the heels as far as is comfortable, then return.',[{glute:'g',es:'g'},{glute:'g',es:'g'},{abs:'r'}]),
+ hinge:X('Hip hinge','Back & spine','Strength','hinge',3800,'reps',5,3,10,1,['Hinge','Pause','Stand'],'Hips back · long spine · small range','Stand tall, knees soft. Push the hips back and tip forward a little with a long spine, then stand.',[{ham:'g',glute:'g',es:'r'},{ham:'g',glute:'g',es:'r'},{glute:'r',ham:'r',es:'r'}],{after:['glute',6]}),
+ childhold:X('Rock-back hold','Back & spine','Recovery','rock',12000,'reps',3,2,5,1,['Sink back','Rest','Return'],'Let the back soften · breathe slowly','Hands and knees. Sit back toward the heels and rest there for a few slow breaths.',[{es:'g',glute:'g'},{es:'g',glute:'g'},{}]),
+ // Shoulders & arms
+ armraise:X('Forward arm raise','Shoulders & arms','Mobility','armraise',3600,'reps',8,5,12,1,['Raise','Top','Lower'],'Ribs down · pain-free range','Stand tall. Raise both arms forward and up as far as is comfortable, then lower.',[{delt:'r'},{delt:'r'},{delt:'g'}]),
+ armreach:X('Quadruped arm reach','Shoulders & arms','Control','armreach',3800,'reps',6,3,12,1,['Reach','Hold','Return'],'Trunk still · swap sides each rep','Hands and knees. Reach one arm forward to shoulder height, then return.',[{delt:'r',es:'r',abs:'r'},{delt:'r',es:'r',abs:'r'},{abs:'r'}]),
+ wallpush:X('Wall push-up','Shoulders & arms','Strength','wallpush',3400,'reps',6,3,15,1,['Lean in','Pause','Press'],'Body in one line · elbows soft','Hands on a wall at chest height, feet a step back. Bend the elbows to lean in, then press away.',[{delt:'g',abs:'r'},{delt:'g',abs:'r'},{delt:'r',abs:'r'}]),
+ // Breathing & recovery
+ breath:X('Crook-lying breathing','Breathing & recovery','Recovery','breath',9000,'time',120,60,240,30,['Inhale','Soft pause','Exhale'],'In through the nose · longer breath out','On your back, knees bent, feet flat. Let the belly and lower ribs move. No forcing.',[{abs:'g'},{abs:'g'},{abs:'r'}])};
 
-// steps: [exercise, sets, beat, optional]. 'low' is the shorter plan for a low day.
+// steps: [exercise or list to rotate through, sets, beat, optional]. 'low' is the shorter plan for a low day.
 const MIS={
- glute:{name:'Power the glute forge',tag:'Strength · glutes and hips',mod:'forge',thumb:'bridge',steps:[['march',1,'Prime'],['rock',1,'Prime'],['bridge',2,'Main'],['squat',1,'Main'],['hug',1,'Downshift'],['breath',1,'Downshift']],low:[['rock',1,'Prime'],['bridge',1,'Main'],['squat',1,'Main'],['breath',1,'Downshift']]},
- trunk:{name:'Stabilise the spire',tag:'Control · trunk and back',mod:'spire',thumb:'birddog',steps:[['march',1,'Prime'],['rock',1,'Prime'],['birddog',2,'Main'],['bridge',1,'Main'],['hug',1,'Downshift'],['breath',1,'Downshift']],low:[['rock',1,'Prime'],['birddog',1,'Main'],['bridge',1,'Main'],['breath',1,'Downshift']]},
- cond:{name:'Run the conditioning bay',tag:'Endurance · walking and legs',mod:'bay',thumb:'march',steps:[['rock',1,'Prime'],['march',1,'Prime'],['walk',1,'Main'],['squat',1,'Main'],['breath',1,'Downshift']],low:[['march',1,'Prime'],['walk',1,'Main'],['breath',1,'Downshift']]},
+ glute:{name:'Power the glute forge',tag:'Strength · glutes and hips',mod:'forge',thumb:'bridge',
+  steps:[[['march','armraise'],1,'Prime'],[['rock','tilt'],1,'Prime'],[['bridge','legreach','hipext','slbridge'],2,'Main'],[['squat','calf','hinge'],1,'Main'],[['hug','hamstretch'],1,'Downshift'],['breath',1,'Downshift']],
+  low:[[['rock','tilt'],1,'Prime'],[['bridge','legreach','hipext'],1,'Main'],[['squat','calf'],1,'Main'],['breath',1,'Downshift']]},
+ trunk:{name:'Stabilise the spire',tag:'Control · trunk and back',mod:'spire',thumb:'birddog',
+  steps:[['march',1,'Prime'],[['rock','tilt'],1,'Prime'],[['birddog','heelslide','armreach','deadbug'],2,'Main'],[['bridge','wallpush'],1,'Main'],[['hug','childhold'],1,'Downshift'],['breath',1,'Downshift']],
+  low:[[['rock','tilt'],1,'Prime'],[['birddog','heelslide','armreach'],1,'Main'],[['bridge','wallpush'],1,'Main'],['breath',1,'Downshift']]},
+ cond:{name:'Run the conditioning bay',tag:'Endurance · walking and legs',mod:'bay',thumb:'march',
+  steps:[[['rock','armraise'],1,'Prime'],['march',1,'Prime'],['walk',1,'Main'],[['squat','calf','wallpush'],1,'Main'],[['hamstretch','hug'],1,'Downshift'],['breath',1,'Downshift']],
+  low:[['march',1,'Prime'],['walk',1,'Main'],['breath',1,'Downshift']]},
  shield:{name:'Shield protocol',tag:'Flare day · breathing, optional easy walk',mod:'vent',thumb:'breath',steps:[['breath',1,'Downshift'],['walk',1,'Optional',1]]}};
 MIS.shield.low=MIS.shield.steps;
 
